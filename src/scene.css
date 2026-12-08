@@ -1,0 +1,42 @@
+.tacango-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  isolation: isolate;
+  pointer-events: none;
+}
+.tacango-layer { position: absolute; transform-origin: 50% 90%; }
+.tacango-layer img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; }
+.tacango-base { animation: tacango-settle .5s cubic-bezier(.18,.75,.3,1) both; }
+.tacango-piece { animation: tacango-fall .46s var(--tacango-delay,0ms) cubic-bezier(.26,.74,.31,1) both; }
+.tacango-cream { animation: tacango-pipe .65s ease-out both; }
+@keyframes tacango-settle {
+  0% { opacity: 0; transform: translateY(-9%) rotate(-1.6deg); }
+  70% { opacity: 1; transform: translateY(.7%); }
+  100% { transform: none; }
+}
+@keyframes tacango-fall {
+  0% { opacity: 0; transform: translateY(-85%) rotate(10deg); }
+  72% { opacity: 1; transform: translateY(3%) rotate(-2deg); }
+  100% { transform: none; }
+}
+@keyframes tacango-pipe {
+  from { opacity: .1; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tacango-layer img { animation: none; }
+}
+.tacango-stage{overflow:visible;transition:transform 180ms ease-out}
+.tacango-stage.ingredient-impact{transform:scale(1.008)}
+.tacango-complete{position:absolute;inset:0;z-index:50}
+.tacango-complete img{width:100%;height:100%;object-fit:contain}
+.ingredient-flight{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:visible}
+.flight-piece{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 3px 2px #19191955);will-change:left,top,transform,opacity}
+.flight-image{width:100%;height:100%;object-fit:contain}
+.flight-label{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border:2px dashed #191919;background:#FFD60A;color:#191919;padding:3px;font:900 clamp(8px,1.1vw,13px)/1.05 Arial,sans-serif;overflow-wrap:anywhere}
+.flight-base .flight-piece{aspect-ratio:8/5}
+.flight-cream .flight-piece{aspect-ratio:3/2}
+.flight-toppings .flight-piece{aspect-ratio:1}
+@media(prefers-reduced-motion:reduce){.tacango-stage{transition:none}.tacango-layer img{animation:none}}
+.tacango-layer img.tacango-placed{animation:none!important;clip-path:none!important}

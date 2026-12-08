@@ -1,0 +1,47 @@
+# Dependencies and generated build output
+node_modules/
+dist/
+
+# Test reports, browser automation output, and coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+blob-report/
+
+# Tool caches
+.cache/
+.vite/
+.parcel-cache/
+.eslintcache
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+credentials*.json
+*service-account*.json
+*.secret
+.npmrc
+!.npmrc.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs and temporary/editor files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Operating system files
+.DS_Store
+Thumbs.db
