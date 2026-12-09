@@ -1,14 +1,22 @@
-import { copyFile, cp, mkdir } from 'node:fs/promises'
-import { spawn } from 'node:child_process'
-import { promisify } from 'node:util'
-const run = promisify(spawn)
+// Build estático de Tacango.
+// Usa la API JS de esbuild (no el binario por PATH) para que funcione igual
+// en Windows, macOS y Linux sin depender de cómo npm resuelve `.bin/`.
+import { copyFile, cp, mkdir, rm } from 'node:fs/promises'
+import { build } from 'esbuild'
 
+await rm('dist', { recursive: true, force: true })
 await mkdir('dist', { recursive: true })
-await new Promise((resolve, reject) => {
-  const bundler = spawn('esbuild', ['src/app.js', '--bundle', '--minify', '--format=iife', '--target=es2020', '--outfile=dist/tacango.js'], { stdio: 'inherit' })
-  bundler.on('error', reject)
-  bundler.on('exit', code => code === 0 ? resolve() : reject(new Error('esbuild exited with ' + code)))
+
+await build({
+  entryPoints: ['src/app.js'],
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  target: 'es2020',
+  outfile: 'dist/tacango.js',
+  logLevel: 'info'
 })
+
 await Promise.all([
   cp('assets', 'dist/assets', { recursive: true }),
   copyFile('index.html', 'dist/index.html'),
@@ -16,4 +24,7 @@ await Promise.all([
   copyFile('src/scene.css', 'dist/scene.css')
 ])
 
-for (const route of ['menu', 'build', 'checkout']) { await mkdir(`dist/${route}`, { recursive: true }); await copyFile('index.html', `dist/${route}/index.html`) }
+for (const route of ['menu', 'antojos', 'build', 'pago', 'checkout']) {
+  await mkdir(`dist/${route}`, { recursive: true })
+  await copyFile('index.html', `dist/${route}/index.html`)
+}

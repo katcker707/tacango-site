@@ -1,5 +1,14 @@
 # Tacango — guía de recursos visuales reemplazables
 
+> **Actualización 8 dic 2026 — el constructor usa ilustración cartoon animada (SVG)** en el estilo de referencia elegido por Andrea: contorno grueso, colores planos con una sombra, taco inclinado y relleno que desborda por la boca en dos filas que se angostan hacia las puntas. Decisión de Andrea: solo en el constructor «Armá el tuyo»; menú, Home y marca siguen con fotografía.
+>
+> - **Dibujo:** `src/illustration.js` (plato, taco bañado en chocolate de panqueque/waffle, 4 cremas, 5 frutas, 6 toppings, miniaturas y piezas de caída). Sin archivos de imagen: todo es SVG en código, nítido en cualquier pantalla.
+> - **Animaciones de integración** (`src/scene.css`): la crema cae como gota y se esparce; las piezas aterrizan, se aplastan, se hunden y salpican crema; miel y maní se dibujan como chorro y gotean; en «Listo» el taco flota con brillos. Respetan `prefers-reduced-motion`.
+> - **Emplatado dinámico:** `arrangement(selection)` en `src/illustration.js` decide dónde va cada pieza según la combinación completa: frutas en fila alternada sobre la curva del taco (4 piezas con 1–2 frutas, 6 con 3 o más), oreo en abanico detrás, granola y chocolate en los huecos, coco espolvoreado, miel/maní en hilo ondulado, chantilly en rosetas. Cada pieza cae exactamente a su lugar y, al sumar una fruta, las existentes se reacomodan (`.is-rearranged`).
+> - `src/sprite-layout.json` queda para masa/crema y valores de respaldo.
+> - Las piezas caen por detrás del borde delantero (`.ingredient-flight` z-index 40 < borde 45). Las fotos de `assets/builder/{id}.webp` se conservan como respaldo; los estados completos fotográficos están desactivados.
+> - Las secciones de abajo describen el sistema fotográfico anterior y quedan como referencia.
+
 Las rutas son relativas a `tacango-site/assets/`. No se requieren dependencias externas. Los `.webp` actuales en `builder/` se usan como preview y capa colocada; las rutas de caída y estados completos son recursos pendientes. El constructor usa un escenario de referencia de **800 × 500 unidades** y convierte posiciones a porcentajes para mantenerlas en pantallas distintas.
 
 ## Ingredientes del constructor
