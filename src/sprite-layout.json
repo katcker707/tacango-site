@@ -1,0 +1,148 @@
+{
+  "_doc": "Fuente única de posiciones del constructor (unidades: % del escenario 800×500). La leen src/catalog.js y scripts/sprites/generate.py. Si cambias algo aquí, vuelve a correr el generador.",
+  "finalPoints": {
+    "panqueque": [
+      50,
+      50
+    ],
+    "manjar": [
+      50,
+      42
+    ],
+    "chantilly": [
+      50,
+      41
+    ],
+    "yogur": [
+      50,
+      42
+    ],
+    "chocolate-crema": [
+      50,
+      42
+    ],
+    "frutilla": [
+      38.5,
+      41
+    ],
+    "mango": [
+      44,
+      40
+    ],
+    "guineo": [
+      55,
+      39
+    ],
+    "achachairu": [
+      62,
+      41
+    ],
+    "cupuazu": [
+      67,
+      42
+    ],
+    "oreo": [
+      50,
+      33
+    ],
+    "granola": [
+      58,
+      40
+    ],
+    "coco": [
+      50,
+      39
+    ],
+    "chocolate": [
+      43,
+      41
+    ],
+    "mani": [
+      50,
+      41
+    ],
+    "miel": [
+      50,
+      41
+    ],
+    "panqueque-blanco": [
+      50,
+      50
+    ],
+    "cunape": [
+      50,
+      50
+    ],
+    "avena": [
+      50,
+      50
+    ],
+    "avena-blanco": [
+      50,
+      50
+    ]
+  },
+  "pieces": {
+    "frutilla": [
+      3,
+      100
+    ],
+    "mango": [
+      3,
+      86
+    ],
+    "guineo": [
+      3,
+      84
+    ],
+    "achachairu": [
+      2,
+      84
+    ],
+    "cupuazu": [
+      2,
+      86
+    ],
+    "oreo": [
+      3,
+      104
+    ],
+    "granola": [
+      5,
+      50
+    ],
+    "coco": [
+      6,
+      30
+    ],
+    "chocolate": [
+      4,
+      62
+    ],
+    "mani": [
+      1,
+      280
+    ],
+    "miel": [
+      1,
+      280
+    ]
+  },
+  "spacing": {
+    "frutilla": 7,
+    "mango": 7.6,
+    "guineo": 7.6,
+    "achachairu": 7.6,
+    "cupuazu": 7.6,
+    "oreo": 8.4,
+    "granola": 6,
+    "coco": 7.4,
+    "chocolate": 7.4
+  },
+  "rotation": {
+    "mango": 9,
+    "mani": 0,
+    "miel": 0,
+    "_default": -7
+  }
+}

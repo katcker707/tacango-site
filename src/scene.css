@@ -40,3 +40,46 @@
 .flight-toppings .flight-piece{aspect-ratio:1}
 @media(prefers-reduced-motion:reduce){.tacango-stage{transition:none}.tacango-layer img{animation:none}}
 .tacango-layer img.tacango-placed{animation:none!important;clip-path:none!important}
+
+.flight-label[hidden],.flight-image[hidden]{display:none}
+
+/* ===== Ilustración animada: cada capa SVG se integra al entrar ===== */
+.svg-layer,.svg-layer>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.svg-layer *{transform-box:fill-box}
+/* Las piezas caen por detrás del borde delantero (capa 45) y se hunden en la crema */
+.ingredient-flight{z-index:40}
+.flight-piece{filter:drop-shadow(0 6px 4px #0b2a8633)}
+.flight-image{image-rendering:auto}
+/* masa: asienta con rebote suave */
+.svg-layer.tacango-base{animation:tacango-settle .5s cubic-bezier(.18,.75,.3,1) both}
+/* crema: la gota se aplasta y se esparce de lado a lado */
+.cream-enter{transform-origin:50% 100%;animation:cream-spread .75s cubic-bezier(.22,1.25,.36,1) both}
+@keyframes cream-spread{0%{transform:scale(.28,.5);opacity:.9}55%{transform:scale(1.06,1.12)}100%{transform:none;opacity:1}}
+/* piezas: aterrizan, se aplastan y se hunden un poco */
+.piece-enter{transform-origin:50% 100%;animation:piece-sink .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--k,0)*25ms)}
+@keyframes piece-sink{0%{transform:translateY(-6%) scale(1.12,.78)}45%{transform:translateY(3%) scale(.95,1.06)}100%{transform:translateY(4%)}}
+.contact{transform-origin:50% 50%;animation:contact-in .5s ease-out both}
+@keyframes contact-in{from{transform:scale(.3);opacity:0}}
+/* salpicadura de crema al contacto */
+.splash circle{opacity:0;animation:splash .55s ease-out both}
+@keyframes splash{0%{opacity:.95;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+/* salsas: el chorro se dibuja y luego caen las gotas */
+.drizzle path{stroke-dasharray:1;stroke-dashoffset:1;animation:drizzle-draw .9s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes drizzle-draw{to{stroke-dashoffset:0}}
+.drips ellipse{transform-origin:50% 0;animation:drip .5s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(.75s + var(--k,0)*90ms)}
+@keyframes drip{from{transform:scale(.2,0);opacity:0}}
+/* «Listo»: el taco flota y brilla */
+.tacango-stage.is-done{animation:taco-float 2.6s ease-in-out infinite}
+@keyframes taco-float{50%{transform:translateY(-2.2%)}}
+.sparkle{transform-origin:50% 50%;animation:sparkle 1.8s ease-in-out infinite;animation-delay:calc(var(--k,0)*.35s)}
+@keyframes sparkle{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.svg-layer *,.svg-layer,.tacango-stage.is-done{animation:none!important}.drizzle path{stroke-dashoffset:0}.splash circle{display:none}}
+/* Reacomodo: cuando llega un ingrediente nuevo, las piezas existentes se acomodan sin volver a caer */
+.is-rearranged .piece-enter{animation:rearrange .45s cubic-bezier(.3,1.4,.5,1) both}
+.is-rearranged .splash,.is-rearranged .contact{animation:none}
+.is-rearranged .splash circle{display:none}
+.is-rearranged .drizzle path{animation:none;stroke-dashoffset:0}
+.is-rearranged .drips ellipse{animation:none}
+@keyframes rearrange{from{transform:scale(.86);opacity:.5}}
+.rosette{transform-origin:50% 100%;animation:rosette-in .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.35s + var(--k,0)*45ms)}
+@keyframes rosette-in{from{transform:scale(0)}}

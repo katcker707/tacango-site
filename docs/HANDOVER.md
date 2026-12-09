@@ -4,6 +4,10 @@
 **Proyecto:** `tacango-site/`  
 **Alcance:** documentación de transferencia basada en el código actual. Este informe no implica que las funcionalidades hayan sido comprobadas visualmente.
 
+## Actualización 9 dic 2026 (ver TAC-017 en TODO.md)
+
+El constructor ahora es un **mesón camba**: taco con foto real de masa (capas back/front en `assets/builder/masas/`) y relleno colocado sobre la curva de la boca (`src/shell-layout.json`, `src/mesa.js`). Los ingredientes vienen de tarritos y las salsas de botellas. Para cambiar un dibujo por foto: guardar el recorte PNG/WebP sin fondo en `assets/builder/recortes/` y poner su ruta en `src/cutouts.js`. Paleta Tajibo. Solo las masas de avena son Fit. Antojos con nombres en jerga cruceña.
+
 ## Resumen ejecutivo
 
 Tacango es un concepto gastronómico cruceño de tacos dulces hechos con masas tipo panqueque o waffle y rellenos, frutas, cremas y toppings. El sitio es un prototipo de marca y compra: presenta Tacango, ofrece combinaciones Originals y Fit, permite construir un producto por etapas y simula un pedido en bolivianos. No procesa pagos ni manda pedidos a una cocina.
@@ -303,3 +307,13 @@ La búsqueda de rutas `/home/kat/` en el código y recursos requeridos no encont
 
 Las instrucciones para instalar y ejecutar están en **Instalación y ejecución**: `npm install`, `npm run build`, `npm start`, abrir `http://127.0.0.1:5173/`; pruebas con `npm test` después del build, con la limitación de JSDOM documentada.
 
+
+## Actualización 8 de diciembre de 2026 — rama `dev/constructor-andrea`
+
+- **Pruebas portables:** `npm ci && npm test` funciona en una computadora limpia (jsdom declarado, lockfile, `pretest` compila). Ya no hay rutas `/tmp`.
+- **Build/servidor multiplataforma:** esbuild vía API; `npm start` = `node scripts/serve.mjs` (sirve `dist/`, fallback SPA). Python ya no es necesario.
+- **Constructor verificado en Chrome real** (escritorio y móvil táctil). Se corrigieron: crema mal ubicada tras el commit, etiqueta de respaldo siempre visible, desborde horizontal en móvil.
+- **Respaldo de caída:** mientras no existan `assets/builder/drop/`, la caída usa la imagen colocada o la miniatura `assets/builder/{id}.webp`, así se ve comida real cayendo. Marcado con `data-placeholder`.
+- **Reglas de estado** (decisión técnica provisional, confirmar con el equipo): quitar masa = reiniciar Tacango; quitar crema = volver a etapa Crema; progreso bloqueado hasta tener masa y crema.
+- Pruebas nuevas: `tests/rules.test.mjs`.
+- **Constructor con ilustración SVG animada** (decisión de Andrea, solo en el constructor; reemplaza un intento en pixel art): `src/illustration.js` + animaciones en `src/scene.css`; posiciones en `src/sprite-layout.json`; «Listo» = `#scene-mount[data-done="true"]` (taco flota con brillos). Ver `ASSET_GUIDE.md`.

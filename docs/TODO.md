@@ -4,7 +4,9 @@ Checklist del siguiente desarrollador. Las prioridades reflejan dependencias del
 
 ## P0 — Completar y hacer reproducible el prototipo
 
-### [ ] TAC-001 — Hacer reproducibles las pruebas fuera de esta máquina
+### [x] TAC-001 — Hacer reproducibles las pruebas fuera de esta máquina
+
+> **Hecho (8 dic 2026, rama `dev/constructor-andrea`):** `jsdom` declarado como devDependency, imports normales en los tests, `package-lock.json` generado, `pretest` compila antes de probar y `node --test` descubre los archivos sin globs (funciona en Windows). Verificado con `rm -rf node_modules dist && npm ci && npm test` → 8/8. `npm start` ahora usa `scripts/serve.mjs` (Node, sin Python).
 
 - **Problema:** `tests/*.test.mjs` resuelve JSDOM mediante `createRequire('/tmp/tacango-qa-engine/jsdom.cjs')`, que solo existe en el entorno actual; `package.json` no declara JSDOM ni hay lockfile. El `npm test` observado pasó, pero no se puede transferir así.
 - **Archivos:** `package.json`, `tests/animation.test.mjs`, `tests/flow.test.mjs`; nuevo `package-lock.json`.
@@ -14,7 +16,17 @@ Checklist del siguiente desarrollador. Las prioridades reflejan dependencias del
 - **Dificultad:** baja.
 - **Recursos:** no requiere recursos del equipo.
 
-### [ ] TAC-002 — Verificar animación en navegador y cerrar casos de borde de estado
+### [~] TAC-002 — Verificar animación en navegador y cerrar casos de borde de estado
+
+> **Avance (8 dic 2026):** verificado en Chrome real a 1440×900 y 390×844 (táctil): masa → crema → frutas → toppings cae, desaparece el vuelo, commit único, precio = composición, doble clic no duplica. Bugs corregidos:
+> - La crema se dibujaba como 34×26 px en la esquina tras el commit (placement en % tratado como px). Test de regresión agregado.
+> - La etiqueta amarilla de respaldo se veía siempre (`display:grid` anulaba `hidden`).
+> - Respaldo de caída: drop → placed → miniatura actual → etiqueta; las piezas provisionales llevan `data-placeholder="true"`.
+> - En móvil la grilla del constructor medía 945 px por la fila de opciones y, al tocar opciones de la derecha, se perdían etapas, precio y "Siguiente". Fix: `grid-template-columns:minmax(0,1fr)`.
+> - Reglas decididas (revisables por el equipo): quitar la masa vacía el Tacango; quitar la crema después de su etapa vuelve a "Crema"; la barra de progreso no deja saltar masa/crema (puntos bloqueados con `aria-disabled`).
+>
+> **Pendiente:** probar navegar/back-forward durante la caída en navegador, tablet, y Safari iOS.
+> - La ficha informativa por hover se abría encima de la fila de opciones y bloqueaba los clics: ahora se ubica sobre la tarjeta y, si se abre por hover, no intercepta clics (`.is-peek`).
 
 - **Problema:** las pruebas de animación simulan WAAPI. No prueban fotogramas visibles, alpha, punto óptico de contacto ni dispositivos. Al quitar la masa, los ingredientes de crema/fruta/topping permanecen seleccionados y contribuyen al precio, aunque el escenario se vea vacío. Los botones de progreso permiten saltar a etapas sin cumplir el paso previo.
 - **Archivos:** `src/app.js`, `src/scene.js`, `src/scene.css`, `src/catalog.js`, `tests/animation.test.mjs`, `tests/flow.test.mjs`.
@@ -24,7 +36,9 @@ Checklist del siguiente desarrollador. Las prioridades reflejan dependencias del
 - **Dificultad:** media.
 - **Recursos:** navegador; eventualmente los assets definidos en TAC-004.
 
-### [ ] TAC-003 — Comprobar build real desde fuente y reparar diferencias
+### [x] TAC-003 — Comprobar build real desde fuente y reparar diferencias
+
+> **Hecho (8 dic 2026):** `scripts/build.mjs` usa la API de esbuild (antes hacía `spawn('esbuild')`, que falla en Windows), limpia `dist/` antes de compilar. Rutas `/`, `/menu`, `/build`, `/checkout` responden 200 con el servidor nuevo.
 
 - **Problema:** el informe no recompiló porque la compilación sobrescribe `dist/`; `npm test` lee el bundle que ya estaba allí. No se puede confirmar su sincronía con `src/` solo por el test.
 - **Archivos:** `scripts/build.mjs`, `dist/` (generado), `package.json`.
@@ -34,7 +48,9 @@ Checklist del siguiente desarrollador. Las prioridades reflejan dependencias del
 - **Dificultad:** baja.
 - **Recursos:** Node/npm.
 
-### [ ] TAC-004 — Conseguir, revisar e integrar recursos mínimos de producto
+### [~] TAC-004 — Conseguir, revisar e integrar recursos mínimos de producto
+
+> **Constructor resuelto con ilustración SVG animada (8 dic 2026):** 17 ingredientes con miniatura, caída y capa con animación de integración en `src/illustration.js` (sin archivos de imagen). Verificado en Chrome escritorio y móvil: sin 404 en el constructor. **Sigue pendiente:** las 3 fotos del menú (`assets/media/frutilla.webp`, `galleta.webp`, `mango-fit.webp`).
 
 - **Problema:** las tarjetas de producto refieren fotos que no existen; los drop assets y placed assets tampoco existen. Hoy la caída usa una etiqueta amarilla como fallback y por tanto la interacción se puede probar, pero no comunica comida real.
 - **Archivos de destino:** `assets/media/frutilla.webp`, `assets/media/galleta.webp`, `assets/media/mango-fit.webp`; `assets/builder/drop/{id}-drop.webp`; `assets/builder/placed/{id}-placed.webp`; `assets/products/states/`.
@@ -43,6 +59,65 @@ Checklist del siguiente desarrollador. Las prioridades reflejan dependencias del
 - **Aceptación:** no se activa `onerror` para assets entregados; masa y piezas terminan alineadas al interior sin flotar/atravesar; capas y estado completo nunca duplican ingredientes; placeholders siguen funcionando si un asset opcional falta.
 - **Dificultad:** media-alta.
 - **Recursos:** fotografía/renders propios con autorización; no modelos externos necesarios.
+
+### [~] TAC-014 — Foto realista del pedido en la pantalla final
+
+- **Hecho (8 dic 2026):** `/checkout` muestra una tarjeta por Tacango. `src/realPhotos.js` elige la foto más parecida (misma masa obligatoria; crema, frutas y toppings suman) y, si no hay ninguna razonable, muestra la ilustración estática del pedido (`compositeSvg`). Tests en `tests/result.test.mjs`.
+- **Pendiente:** cargar fotos en `assets/products/real/` y registrarlas en `realPhotos`. Fuentes posibles: fotos de cocina del equipo (carpeta `proceso/`) o imágenes generadas con IA a partir de esas fotos. La generación en vivo por pedido requeriría backend y una API de imágenes con clave: fuera del alcance del prototipo.
+
+### [x] TAC-015 — Antojos de la casa, disponibilidad y pago con QR (8 dic 2026)
+
+- **Antojos de la casa** (`/antojos`, reemplaza al Menú; `/menu` sigue funcionando): 10 combinaciones recomendadas en `products` de `src/catalog.js`, filtradas por masa y por Fit. Foto realista si hay coincidencia exacta en `src/realPhotos.js`; si no, la ilustración.
+- **Disponibilidad**: bloque `availability` en `src/catalog.js` (temporada por meses o `soldOut`). Los antojos sin stock dicen «No disponible» con el motivo; en el constructor el ingrediente queda bloqueado. Para la presentación se puede simular otro mes con `?mes=3`. ⚠ Los meses cargados son de ejemplo: **confirmar con el equipo**.
+- **Pago** (`/pago`): resumen, nombre y celular (8 dígitos, 6/7), QR generado con `qrcode-generator` (pedido + monto, sin cobro real), vence a los 10 min, o efectivo al recoger. Recién al confirmar se vacía el carrito.
+- **Calorías Fit**: campo `kcal` por antojo/ingrediente; mientras sea `null` se muestra «por confirmar». **Pendiente**: gramos por porción para calcularlas — no se inventan valores.
+- Tests: `tests/antojos.test.mjs` + flujo de pago en `tests/flow.test.mjs` (18/18).
+
+### [x] TAC-021 — Taco estilo dibujo animado y mejor reparto (9 dic 2026)
+
+- Masas con estilo animado (colores planos y contorno negro) generadas desde las fotos: `assets/builder/masas/<id>-{back,front}-toon.webp` (las fotos originales se conservan).
+- El taco se balancea suave mientras armás y rebota (se aplasta y recupera) cada vez que cae un ingrediente. Respeta «reducir movimiento».
+- Frutas repartidas parejo de punta a punta, alternando fila de atrás/adelante y mezclando tipos; granola/chocolate en los huecos; todo más arriba para que se vea por encima del borde.
+
+### [x] TAC-020 — Colores e ingredientes de antes (9 dic 2026)
+
+- Vuelve la paleta original (azul `#1746CE`, amarillo `#FFD60A`, rojo `#EE432F`, rosa `#F478AB`, papel `#FAF8EF`).
+- Ingredientes otra vez **dibujados** (miniaturas y dentro del taco). Las fotos recortadas quedan guardadas en `assets/builder/recortes/` y listadas en `photoCutouts` (src/cutouts.js), sin usar.
+- Se mantienen: taco con foto real sobre plato blanco y nombres de antojos en jerga.
+
+### [x] TAC-019 — Vuelta al diseño anterior del constructor (9 dic 2026, decisión de Andrea)
+
+- Se restauró la pantalla anterior de «Armá el tuyo»: fondo de color, marco «Preparación», tarjetas de ingredientes abajo, resumen y precio en el pie.
+- Se conserva: taco con **foto real** de la masa (capas back/front) y relleno sobre la boca, ahora sobre un **plato blanco sin hoja**; nombres de antojos en jerga (paleta e ingredientes: ver TAC-020).
+- El mesón con bowls (TAC-017/018) quedó descartado en la interfaz; sus estilos `.mesa-screen` siguen en CSS sin uso.
+
+### [x] TAC-018 — Recortes reales y mesón estilo referencia (9 dic 2026, tarde)
+
+- 9 recortes fotográficos (fondo quitado) en `assets/builder/recortes/`: miel y maní (botellas), chantilly, manjar, yogur, crema de chocolate, chocolate, coco, granola. Alternativas en `recortes/alternativas/`. Registrados en `src/cutouts.js`; `tacoCutouts.yogur` es la versión sin cuchara para dentro del taco.
+- Mesón v2: fondo liso rosa Tajibo, plato de cerámica con hoja de plátano al centro, ingredientes en bowls redondos en arco a ambos lados (estilo de la referencia), botellas reales al lado derecho solo en el paso de toppings.
+- Corregido: la foto de la masa se estiraba a lo alto (`.tacango-layer img{height:100%}`); ahora mantiene su proporción y se apoya en el plato. Sombra gris de la cuñapé eliminada.
+- Verificado: 18/18 pruebas; capturas escritorio 1440 y móvil 390 sin desbordes.
+- Faltan fotos: frutilla, mango, guineo, achachairú, cupuazú, galleta tipo oreo (siguen como dibujo).
+
+### [x] TAC-017 — Mesón camba, paleta Tajibo y nombres en jerga (9 dic 2026)
+
+- **Constructor tipo mesón** (referencia Double Good): ingredientes en tarritos alrededor del taco, salsas como botellas («¿Un chorrito?»), taco real al centro sobre hoja de plátano. Código en `src/mesa.js`; los ingredientes vuelan en arco desde el tarrito que tocaste.
+- **Masa real en dos capas**: cada foto de masa se recortó en `assets/builder/masas/<id>-back.webp` (cáscara) y `-front.webp` (cara delantera), así el relleno queda *dentro*. La curva de la boca está en `src/shell-layout.json`.
+- **Recortes de ingredientes**: `src/cutouts.js` (todo en `null` → se usa el dibujo provisional). Al llegar las 15 fotos de Andrea se recortan y se registran ahí, sin tocar más código.
+- **Paleta Tajibo**: verde `#1F7A4D`, amarillo `#F9C80E`, rosa `#E8457F`/`#F7A8CB`, papel `#FBF6E9`, madera `#8A5A33`.
+- **Antojos con nombres en jerga**: Yesca (el más barato), Jailón (el más caro), Puro Camba, Bien Pue', Cunumi, Peladingo, Acopaibao, entre otros.
+- **Fit = solo masa de avena.** Los antojos Fit aparecen cuando haya fotos reales con masa de avena.
+- Verificado: 18/18 pruebas; capturas en Chrome de escritorio (1440) y móvil (390): constructor, antojos, pago y resultado.
+- Pendiente: 15 recortes de ingredientes, fotos de antojos de avena, meses de temporada reales, gramos por porción para calorías, precio de la avena (demo Bs 9).
+
+### [x] TAC-016 — Ajustes de Andrea (8 dic 2026, tarde)
+
+- Antojos: solo se muestran los que tienen **foto real** (`realPhotos`) y todos sus ingredientes disponibles; los que faltan quedan listados en `src/realPhotos.js` y aparecen solos al agregar la foto.
+- Nada dice «No disponible»: lo fuera de temporada no se muestra (antojos y constructor). Franja **Frutas de temporada · mes** según `availability`; etiqueta «de temporada» en el constructor.
+- Pasos «1 Elegí tu masa / 2 Elegí tu antojo»; masas con nombre y descripción.
+- Navegación: Inicio (amarillo), Antojos (rosa), Armá el tuyo (rojo) con el mismo gesto inclinado al pasar/activo.
+- «Elevación al costado» en todo el sitio: hover (`.lift` y tarjetas/botones) y entrada al hacer scroll (`.reveal`, IntersectionObserver; respeta movimiento reducido).
+- Inicio: «¿Con cuál vas?» con descripción y foto; leyenda del hero ya no se superpone a los botones.
 
 ## P1 — Contenido verificable y marca aprobada
 
